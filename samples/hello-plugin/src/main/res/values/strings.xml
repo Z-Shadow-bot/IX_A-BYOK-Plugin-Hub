@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Hello 插件</string>
+    <string name="hello_title">共享大模型能力自检</string>
+    <string name="hello_desc">下面的输入框和按钮都由插件自己的布局和资源渲染。点一下按钮，插件会通过宿主注入的 IxLlm 发起一次流式调用——API Key 由宿主管理，插件全程看不到。</string>
+    <string name="hello_hint">输入你的问题</string>
+    <string name="hello_send">发送</string>
+    <string name="hello_not_configured">宿主还没有配置大模型。点下面的按钮去配置，配好之后三个插件都会同时生效。</string>
+    <string name="hello_open_settings">去配置大模型</string>
+    <string name="hello_empty_output">等待结果…</string>
+</resources>

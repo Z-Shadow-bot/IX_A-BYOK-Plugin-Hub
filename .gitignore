@@ -1,0 +1,26 @@
+# 构建产物
+.gradle/
+build/
+*/build/
+**/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 本地打包中间产物
+dist/
+
+# 签名材料：永远不进仓库（根私钥、keystore、口令）
+tools/keys/
+keys/
+*.jks
+*.keystore
+**/keystore.properties
+
+# 注意：不要在这里忽略 *.apk / *.zip / *.pem
+# 本仓库靠提交 ix-host-1.1.0.apk、三个插件 zip 和 tools/roots/ix-official.pem（公钥）来分发。
+# 建仓库时 GitHub 的 "Android" 模板默认会忽略 *.apk，若用了它，务必把那几行删掉。

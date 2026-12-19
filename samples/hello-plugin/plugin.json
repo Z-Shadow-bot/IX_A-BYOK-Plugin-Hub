@@ -1,0 +1,21 @@
+{
+  "id": "dev.ix.plugin.hello",
+  "name": "Hello 插件",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "description": "链路自检示例：用自身资源渲染界面，调用宿主共享的大模型能力",
+  "author": "IX Team",
+  "entryClass": "dev.ix.plugin.hello.HelloPlugin",
+  "theme": "Theme.HelloPlugin",
+  "minHostVersion": 1,
+  "requiredSdk": 1,
+  "minAndroidSdk": 26,
+  "permissions": [
+    "llm"
+  ],
+  "apkFile": "plugin.apk",
+  "apkSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "publisher": {
+    "id": "dev.ix.official"
+  }
+}

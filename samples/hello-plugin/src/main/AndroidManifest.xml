@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      插件不需要声明任何 Activity：宿主把插件当成一个 View 挂进自己的页面。
+      这里只需要一个 application 节点，让 aapt 能生成资源表。
+    -->
+    <application
+        android:hasCode="true"
+        android:label="@string/plugin_name" />
+
+</manifest>

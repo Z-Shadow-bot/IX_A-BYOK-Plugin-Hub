@@ -1,0 +1,49 @@
+name: validate
+
+# 三件事：仓库里的插件包结构/签名对不对、示例清单能不能解析、脚本语法是否正常。
+# 不需要 Android SDK，也不需要签名私钥 —— 签名用包内自带的 publisher 公钥验，
+# 信任判定用 tools/roots/ 里的根公钥。任何 fork 都能完整跑通这一套。
+
+on: [push, pull_request]
+
+jobs:
+  plugins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 校验仓库里的插件包（含签名与发布者判定）
+        shell: bash
+        run: |
+          shopt -s nullglob
+          pkgs=(*.zip)
+          if [ ${#pkgs[@]} -eq 0 ]; then
+            echo "仓库根目录没有 zip，跳过"
+            exit 0
+          fi
+          status=0
+          for z in "${pkgs[@]}"; do
+            echo "==== $z"
+            python tools/validate_plugin.py --zip "$z" --roots tools/roots || status=1
+          done
+          exit $status
+
+      - name: 校验示例插件清单
+        run: |
+          python -c "import json; json.load(open('samples/hello-plugin/plugin.json')); print('plugin.json OK')"
+          python -c "import ast; [ast.parse(open(p).read()) for p in ('tools/validate_plugin.py','tools/pack_plugin.py','tools/trust_tool.py')]; print('scripts OK')"
+
+      - name: 示例清单必须带 publisher
+        run: |
+          python - <<'PY'
+          import json, sys
+          data = json.load(open("samples/hello-plugin/plugin.json"))
+          pub = data.get("publisher") or {}
+          if not pub.get("id"):
+              sys.exit("samples/hello-plugin/plugin.json 缺少 publisher.id")
+          print("publisher.id =", pub["id"])
+          PY
