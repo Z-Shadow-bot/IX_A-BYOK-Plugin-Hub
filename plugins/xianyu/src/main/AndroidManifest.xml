@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      A plugin has no AndroidManifest of its own at runtime: IX mounts the View
+      returned by XianyuInstance into its own PluginHostActivity. Do not declare
+      any Activity / Service / Receiver / Provider, permission or <queries> here.
+    -->
+    <application
+        android:hasCode="true"
+        android:label="@string/app_name" />
+
+</manifest>

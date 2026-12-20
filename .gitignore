@@ -21,6 +21,11 @@ keys/
 *.keystore
 **/keystore.properties
 
+# 闲鱼插件的默认闲鱼登录态（含真实 Cookie）：构建时本地注入，不进仓库。
+# 模板见 plugins/xianyu/default-account.example.json。
+plugins/xianyu/src/main/assets/xianyu/default-account.json
+plugins/xianyu/default-account.json
+
 # 注意：不要在这里忽略 *.apk / *.zip / *.pem
 # 本仓库靠提交 ix-host-1.1.0.apk、三个插件 zip 和 tools/roots/ix-official.pem（公钥）来分发。
 # 建仓库时 GitHub 的 "Android" 模板默认会忽略 *.apk，若用了它，务必把那几行删掉。

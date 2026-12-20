@@ -1,0 +1,11 @@
+{
+  "_comment": "复制为 src/main/assets/xianyu/default-account.json 后填入真实内容（该文件已 .gitignore，不要提交真实 Cookie）。格式与 Chrome 扩展「提取登录状态」导出的 JSON 相同：capturedAt / pageUrl / env / storage / cookies ...",
+  "capturedAt": "1970-01-01T00:00:00.000Z",
+  "pageUrl": "https://www.goofish.com/search",
+  "storage": { "local": {}, "session": {} },
+  "cookies": [
+    { "name": "_m_h5_tk", "value": "<token>_<ts>", "domain": ".goofish.com", "path": "/" },
+    { "name": "unb", "value": "<your-unb>", "domain": ".goofish.com", "path": "/" },
+    { "name": "cookie2", "value": "<your-cookie2>", "domain": ".goofish.com", "path": "/" }
+  ]
+}
