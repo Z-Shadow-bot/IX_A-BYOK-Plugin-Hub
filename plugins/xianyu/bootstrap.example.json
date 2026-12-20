@@ -1,0 +1,5 @@
+{
+  "_comment": "复制为 plugins/xianyu/bootstrap.json 后填入真实值（该文件已 .gitignore，不要提交）。提供后插件首次进入直接连这个服务器，不再显示 SetupScreen。",
+  "server_url": "https://your-server.example.com",
+  "app_token": "<GOOFISH_MOBILE_APP_TOKEN from server .env>"
+}

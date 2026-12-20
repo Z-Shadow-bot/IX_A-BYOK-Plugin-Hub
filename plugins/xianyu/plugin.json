@@ -1,0 +1,23 @@
+{
+  "id": "dev.ix.plugin.xianyu",
+  "name": "闲鱼助手",
+  "version": "1.1.4",
+  "versionCode": 114,
+  "description": "按关键词盯着闲鱼，把新上的、便宜的、值得买的挑出来做 AI 分析。抓取和 AI 都在你自己的服务器上跑，手机端只是一个入口。",
+  "author": "IX Team",
+  "entryClass": "com.xianyu.XianyuPlugin",
+  "theme": "Theme.Xianyu",
+  "minHostVersion": 1,
+  "requiredSdk": 2,
+  "minAndroidSdk": 26,
+  "autoStart": false,
+  "permissions": [
+    "network",
+    "storage"
+  ],
+  "apkFile": "plugin.apk",
+  "apkSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "publisher": {
+    "id": "dev.ix.plugin.xianyu"
+  }
+}

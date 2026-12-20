@@ -72,6 +72,7 @@ settings.gradle.kts     这个目录本身就是一个能 build 的最小 Gradle
 gradlew / gradle/       wrapper
 sdk/                    插件契约源码 dev.ix.sdk（6 个 Kotlin 文件，纯接口）
 samples/hello-plugin/   最小可运行插件示例
+plugins/xianyu/         闲鱼助手插件源码（本地壳 + 远端后端；WebScreen / 前端 web-ui）
 tools/
   pack_plugin.py        打包 + 签名脚本（自动写入 publisher 公钥）
   validate_plugin.py    结构 + 签名校验（不需要私钥，CI / PR 用）

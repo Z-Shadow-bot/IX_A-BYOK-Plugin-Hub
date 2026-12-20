@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import {computed,onMounted,ref,watch} from 'vue'
+import { getAllTasks } from '@/api/tasks'
+import { http } from '@/lib/http'
+import type { Task } from '@/types/task'
+import type { ResultItem } from '@/types/result'
+import { Button } from '@/components/ui/button'
+import { Dialog,DialogContent,DialogTitle,DialogDescription,DialogHeader } from '@/components/ui/dialog'
+const props=defineProps<{filename:string;item:ResultItem|null}>()
+const emit=defineEmits<{(e:'close'):void;(e:'applied'):void}>()
+const labels:Record<string,string>={wanted:'求购 / 回收',lineup:'拼盘 / 多艺人演出',service:'代拍 / 代抢服务',swap:'换座 / 求升舱',box_only:'明确仅售包装盒'}
+type Rule={kinds:string[];phrases:string[]}; type Row={id:number;title:string;reasons:string[]}
+const tasks=ref<Task[]>([]),task=ref<number|null>(null),kinds=ref<string[]>([]),terms=ref(''),message=ref(''),explain=ref(''),err=ref(''),busy=ref(false),future=ref(false),single=ref(!!props.item),saved=ref<Rule>({kinds:[],phrases:[]})
+const selected=ref<number[]>([]),rows=ref<Row[]>([]),revision=ref(''),done=ref(''),ready=ref(false)
+const base='/api/results/'+encodeURIComponent(props.filename)+'/cleanup';const sample=props.item?.商品信息.商品标题||''
+const rule=computed(()=>({kinds:kinds.value,phrases:[...new Set(terms.value.split(/[\n，,]/).map(x=>x.trim()).filter(Boolean))]}))
+const futureLabels=computed(()=>[...new Set([...saved.value.kinds.map(k=>labels[k]),...saved.value.phrases,...(future.value ? [...kinds.value.map(k=>labels[k]),...rule.value.phrases] : [])])].join('、'))
+const payload=()=>({task_id:task.value,rule:rule.value,seed:single.value?props.item?.商品信息.商品ID||'':''})
+const post=(path:string,body:unknown)=>http(base+'/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+function reset(){future.value=false;revision.value='';rows.value=[];selected.value=[];done.value='';err.value=''}
+watch([rule,single],reset,{deep:true,flush:'sync'})
+async function policy(){const id=task.value;if(id===null)return;const response=await http(`${base}/policy/${id}`);if(id===task.value)saved.value=response}
+async function changeTask(){reset();kinds.value=[];terms.value='';future.value=false;message.value='';explain.value='';saved.value={kinds:[],phrases:[]};try{await policy()}catch(e){err.value=(e as Error).message}}
+onMounted(async()=>{try{tasks.value=(await getAllTasks()).filter(t=> t.keyword.replace(/ /g,'_')+'_full_data.jsonl'===props.filename && (!props.item || t.task_name===props.item.任务名称));task.value=tasks.value.length===1?tasks.value[0]!.id:null;if(task.value!==null){await policy();if(sample){single.value=false;const guessed=await post('preview',{...payload(),rule:{kinds:Object.keys(labels),phrases:[]}});const hit:Row|undefined=guessed.rows.find((r:Row)=>r.title===sample);kinds.value=Object.keys(labels).filter(k=>hit?.reasons.some(v=>v.startsWith(labels[k]+'：')));single.value=true;await preview()}}}catch(e){err.value=(e as Error).message}finally{ready.value=true}})
+async function preview(){reset();busy.value=true;try{const d=await post('preview',payload());rows.value=d.rows;revision.value=d.revision;selected.value=d.rows.map((r:Row)=>r.id)}catch(e){err.value=(e as Error).message}finally{busy.value=false}}
+async function suggest(){busy.value=true;reset();try{const d=await post('suggest',{task_id:task.value,message:message.value,sample:sample.slice(0,400),rule:rule.value});kinds.value=d.rule.kinds;terms.value=d.rule.phrases.join('，');explain.value=d.explanation;await preview()}catch(e){err.value=(e as Error).message}finally{busy.value=false}}
+async function apply(){busy.value=true;err.value='';try{const saveFuture=future.value;const d=await post('apply',{...payload(),revision:revision.value,ids:selected.value,future:saveFuture});reset();done.value=`已隐藏 ${d.hidden} 条。${saveFuture?'已保存下次搜索过滤。':''}可在“包含已屏蔽”中逐条恢复。`;emit('applied');await policy()}catch(e){err.value=(e as Error).message}finally{busy.value=false}}
+async function clearPolicy(){busy.value=true;try{await http(`${base}/policy/${task.value}`,{method:'DELETE'});reset();await policy();done.value='已关闭当前任务的后续过滤，历史隐藏状态不变。'}catch(e){err.value=(e as Error).message}finally{busy.value=false}}
+</script>
+<template><Dialog open @update:open="v=>{if(!v)emit('close')}"><DialogContent class="max-h-[90dvh] overflow-y-auto rounded-2xl sm:max-w-[680px]"><DialogHeader><DialogTitle>清理不符合需求的商品</DialogTitle><DialogDescription>只处理选定任务。先看命中原因，再隐藏；原始记录保留。</DialogDescription></DialogHeader>
+<p v-if="sample" class="line-clamp-2 rounded-lg bg-slate-50 p-3 text-xs">当前样例：{{sample}}</p>
+<fieldset class="grid gap-3 text-sm" :disabled="!ready || busy"><label>当前任务<select class="ml-2 rounded border p-1" v-model="task" @change="changeTask"><option :value="null" disabled>选择任务</option><option v-for="t in tasks" :key="t.id" :value="t.id">{{t.task_name}}</option></select></label><p v-if="ready && !tasks.length">找不到原任务，无法安全地批量修改此结果集。</p>
+<template v-if="task!==null"><div class="rounded-xl bg-blue-50 p-3"><label class="font-semibold">告诉 AI 想清理什么<textarea v-model="message" maxlength="1800" rows="2" class="mt-2 w-full rounded-lg border bg-white p-2 font-normal" placeholder="例如：只要林宥嘉专场的卖票帖，排除求购和拼盘；保留正常转让。"/></label><Button size="sm" variant="outline" :disabled="!message.trim()" @click="suggest">AI 拟定条件并预览</Button><p v-if="explain" class="mt-1 text-xs">{{explain}}</p></div>
+<details open><summary class="cursor-pointer font-semibold">清理条件（任一命中）</summary><div class="my-2 flex flex-wrap gap-3"><label v-for="(name,k) in labels" :key="k"><input type="checkbox" v-model="kinds" :value="k"> {{name}}</label></div><label>标题排除短语<input v-model="terms" class="mt-1 w-full rounded border p-2" placeholder="例如：音浪之约，节目观众招募；多个短语用逗号分隔"></label><label v-if="item" class="mt-2 block"><input v-model="single" type="checkbox"> 同时包含这条样例</label></details>
+<Button variant="outline" :disabled="!single&&!kinds.length&&!rule.phrases.length" @click="preview">预览整个任务的匹配结果</Button>
+<div v-if="revision" class="rounded-xl border p-3"><b>命中 {{rows.length}} 条，已选 {{selected.length}} 条</b><p class="text-xs text-slate-500">取消勾选要保留的商品。没有匹配依据的结果不在此列。</p><div class="mt-2 max-h-52 space-y-2 overflow-y-auto"><label v-for="r in rows" :key="r.id" class="flex items-start gap-2 border-t pt-2"><input v-model="selected" type="checkbox" :value="r.id"><span class="min-w-0"><span class="line-clamp-2">{{r.title}}</span><small class="text-blue-700">{{r.reasons.join('；')}}</small></span></label></div><label class="mt-3 block"><input v-model="future" type="checkbox" :disabled="!kinds.length&&!rule.phrases.length"> 下次搜索也跳过命中条件的标题（不会保存单条样例）</label><div class="mt-2 text-sm" aria-live="polite"><p>本次只隐藏勾选的 {{selected.length}} 条。</p><p>下次搜索：{{futureLabels ? `仅本任务跳过命中以下任一条件的标题：${futureLabels}` : "不保存过滤条件"}}。</p><p v-if="future && selected.length < rows.length" class="text-amber-800">取消勾选的商品本次保留，不代表以后自动豁免。</p></div><Button class="mt-2" :disabled="!selected.length && !(future && (kinds.length||rule.phrases.length))" @click="apply">确认{{selected.length ? `隐藏 ${selected.length} 条` : '保存过滤'}}{{future && selected.length?'并保存过滤':''}}</Button></div>
+<div v-if="saved.kinds.length||saved.phrases.length" class="text-xs text-slate-600">下次搜索已过滤：{{[...saved.kinds.map(k=>labels[k]),...saved.phrases].join('、')}} <button class="underline" @click="clearPolicy">关闭这些过滤</button></div></template></fieldset><p v-if="busy" role="status">正在处理…</p><p v-if="err" role="alert" class="text-red-700">{{err}}</p><p v-if="done" role="status" class="text-teal-700">{{done}}</p></DialogContent></Dialog></template>

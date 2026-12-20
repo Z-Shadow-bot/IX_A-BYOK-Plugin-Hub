@@ -24,5 +24,4 @@ rootProject.name = "IX"
 
 include(":sdk")
 include(":samples:hello-plugin")
-
-// include(":plugins:myplugin")
+include(":plugins:xianyu")
