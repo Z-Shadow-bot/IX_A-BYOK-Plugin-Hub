@@ -42,7 +42,10 @@ plugins/xianyu/
    - 原生优先用闲鱼商品深链 `fleamarket://item?id=<商品ID>`（`setPackage("com.taobao.idlefish")`，依次尝试几种 path），失败再退回浏览器；普通网页端仍保持 `target="_blank"` 打开 `https://www.goofish.com/item?id=...`。
    - `WebView` 关闭多窗口（`setSupportMultipleWindows(false)`），`target="_blank"` 不会再被吞掉；`shouldOverrideUrlLoading` 里也把 `goofish.com/item` 交给同一套唤端逻辑。
    - 结果卡片底部入口改成更醒目的「去闲鱼看」胶囊按钮。
-4. **默认账号 + 可自行添加**
+4. **默认服务器 + 统一 IX 的模型配置（后续补充）**
+   - 构建时把 `plugins/xianyu/bootstrap.json`（`server_url` + `app_token`，已 gitignore，模板 `bootstrap.example.json`）同步进 `assets/xianyu/bootstrap.json`。`ConfigStore` 在没有用户保存配置时直接使用它：首次进入不再显示 SetupScreen，直接连团队服务器。文件不存在时退回手动填写。
+   - 进入工作区时优先读取 IX「大模型设置」里的 Base URL / Key / 模型（`HostLlmConfigReader`），通过 `POST /api/mobile/key` 的 `base_url` / `model` / `api_key` 一起同步到闲鱼服务器工作区。之后 DeepSeek 等模型只在 IX 配一次，闲鱼后台 AI 分析用的是同一把 Key、同一个模型；读不到宿主配置时才退回 SetupScreen 里手填的「服务端模型 Key」。
+5. **默认账号 + 可自行添加**
    - 构建时把 `plugins/xianyu/default-account.json` 同步进 `assets/xianyu/default-account.json`（**已 gitignore，不进仓库**）；原生 `Bridge.getDefaultAccount()` 把它交给 H5。
    - `AccountsView` 加载列表后发现没有名为 `default` 的账号时，自动 `POST /api/accounts` 导入一次；列表里标「默认」徽标，可「更新」登录态、不显示删除，用户仍可点「+ 添加账号」加自己的账号。
 
@@ -57,9 +60,10 @@ npm run build
 # 2. 把 dist 复制进插件 assets（保留 assets/xianyu/default-account.json）
 #    Windows: Copy-Item ..\dist\* ..\src\main\assets\xianyu -Recurse -Force
 
-# 3. （可选）注入默认闲鱼登录态
-#    把 Chrome 扩展「提取登录状态」导出的 JSON 存为 plugins/xianyu/default-account.json
-#    （或在 private 环境里直接放到 src/main/assets/xianyu/default-account.json）
+# 3. （可选）注入默认服务器与默认闲鱼登录态（两者都不进仓库）
+#    plugins/xianyu/bootstrap.json         {"server_url":"https://…","app_token":"GOOFISH_MOBILE_APP_TOKEN"}
+#    plugins/xianyu/default-account.json   Chrome 扩展「提取登录状态」导出的 JSON
+#    Gradle 的 syncBootstrap / syncDefaultAccount 会自动同步到 src/main/assets/xianyu/
 
 # 4. 在仓库根目录编译插件 APK（需要 JDK 17 + Android SDK 36）
 ./gradlew :plugins:xianyu:assembleDebug

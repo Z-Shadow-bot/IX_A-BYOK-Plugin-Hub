@@ -52,10 +52,16 @@ class SetupScreen(
         )
         column.addView(UiKit.space(context, 16))
 
+        val builtin = ConfigStore.builtinConfig(context)
         val urlCard = UiKit.card(context)
         urlCard.addView(UiKit.label(context, "服务器地址"))
         urlCard.addView(UiKit.space(context, 6))
-        urlField = UiKit.field(context, ConfigStore.baseUrl(context), "https://你的服务器域名或 IP", numeric = true)
+        urlField = UiKit.field(
+            context,
+            ConfigStore.baseUrl(context).ifEmpty { builtin?.baseUrl.orEmpty() },
+            "https://你的服务器域名或 IP",
+            numeric = true,
+        )
         urlCard.addView(urlField)
         urlCard.addView(UiKit.space(context, 4))
         urlCard.addView(UiKit.hint(context, "只填域名也可以，默认按 https 处理；局域网自建可以写 http://192.168.1.100:8000"))
@@ -65,23 +71,38 @@ class SetupScreen(
         val tokenCard = UiKit.card(context)
         tokenCard.addView(UiKit.label(context, "接入令牌"))
         tokenCard.addView(UiKit.space(context, 6))
-        tokenField = UiKit.field(context, ConfigStore.appToken(context), "服务器 .env 里的 GOOFISH_MOBILE_APP_TOKEN", secret = true)
+        tokenField = UiKit.field(
+            context,
+            ConfigStore.appToken(context).ifEmpty { builtin?.appToken.orEmpty() },
+            "服务器 .env 里的 GOOFISH_MOBILE_APP_TOKEN",
+            secret = true,
+        )
         tokenCard.addView(tokenField)
         tokenCard.addView(UiKit.space(context, 4))
         tokenCard.addView(UiKit.hint(context, "服务器没配这个值时，/api/mobile/* 会直接返回 503"))
         column.addView(tokenCard)
         column.addView(UiKit.space(context, 12))
 
+        val hostLlm = com.xianyu.data.HostLlmConfigReader.read(host)
         val keyCard = UiKit.card(context)
         keyCard.addView(UiKit.label(context, "服务端模型 Key（可选）"))
         keyCard.addView(UiKit.space(context, 6))
-        keyField = UiKit.field(context, ConfigStore.aiKey(context), "sk-... 留空就沿用服务器上已配好的", secret = true)
+        keyField = UiKit.field(
+            context,
+            ConfigStore.aiKey(context),
+            if (hostLlm != null) "IX 已配置模型，留空即自动同步 IX 的 Key" else "sk-... 留空就沿用服务器上已配好的",
+            secret = true,
+        )
         keyCard.addView(keyField)
         keyCard.addView(UiKit.space(context, 4))
         keyCard.addView(
             UiKit.hint(
                 context,
-                "AI 分析在服务器上跑，所以这把 Key 是写给服务器的工作区用的，不是给 IX 用的。填一次后会加密存在本机，每次进入自动同步一次，不需要反复填。"
+                if (hostLlm != null) {
+                    "已检测到 IX 里的模型配置（${hostLlm.model.ifEmpty { "默认模型" }}）：进入闲鱼时会自动把 IX 的 Base URL、Key 和模型同步到服务器工作区，不需要在这里重复填写。"
+                } else {
+                    "AI 分析在服务器上跑。IX 里配好模型后会自动同步到服务器工作区；也可以在这里单独填一把给服务器用的 Key（加密存在本机）。"
+                }
             )
         )
         column.addView(keyCard)

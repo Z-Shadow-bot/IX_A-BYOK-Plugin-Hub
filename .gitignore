@@ -25,6 +25,9 @@ keys/
 # 模板见 plugins/xianyu/default-account.example.json。
 plugins/xianyu/src/main/assets/xianyu/default-account.json
 plugins/xianyu/default-account.json
+# 默认服务器地址 + 接入令牌（同样不进仓库），模板 bootstrap.example.json
+plugins/xianyu/src/main/assets/xianyu/bootstrap.json
+plugins/xianyu/bootstrap.json
 
 # 注意：不要在这里忽略 *.apk / *.zip / *.pem
 # 本仓库靠提交 ix-host-1.1.0.apk、三个插件 zip 和 tools/roots/ix-official.pem（公钥）来分发。

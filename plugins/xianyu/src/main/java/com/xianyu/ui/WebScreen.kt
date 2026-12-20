@@ -25,6 +25,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import com.xianyu.XianyuRuntime
 import com.xianyu.data.ConfigStore
+import com.xianyu.data.HostLlmConfigReader
 import com.xianyu.net.MobileApi
 import com.xianyu.web.AssetRouter
 import kotlinx.coroutines.launch
@@ -235,10 +236,15 @@ class WebScreen : XyScreen() {
         val view = web ?: return
         loadedHost = config.host
         val deviceId = ConfigStore.deviceId(context)
-        val aiKey = ConfigStore.aiKey(context)
+        // 优先用 IX「大模型设置」里的模型配置（同一把 Key、同一个模型），
+        // 读不到时再退回 SetupScreen 里单独填写的服务端模型 Key。
+        val hostLlm = HostLlmConfigReader.read(host)
+        val aiKey = hostLlm?.apiKey ?: ConfigStore.aiKey(context)
+        val aiBaseUrl = hostLlm?.baseUrl.orEmpty()
+        val aiModel = hostLlm?.model.orEmpty()
         XianyuRuntime.scope.launch {
             if (aiKey.isNotEmpty()) {
-                val synced = MobileApi.syncKey(config, deviceId, aiKey)
+                val synced = MobileApi.syncKey(config, deviceId, aiKey, aiBaseUrl, aiModel)
                 if (synced?.ok != true) {
                     host.log(TAG, "key sync failed: ${synced?.code ?: -1}")
                 }

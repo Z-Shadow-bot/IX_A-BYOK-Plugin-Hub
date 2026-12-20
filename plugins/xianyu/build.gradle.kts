@@ -51,6 +51,15 @@ val syncDefaultAccount by tasks.registering(Copy::class) {
     into(layout.projectDirectory.dir("src/main/assets/xianyu"))
 }
 
+// 默认连到团队自己的闲鱼后端（server_url + app_token）。同样只在本地存在、已 gitignore；
+// 模板见 bootstrap.example.json。文件不存在时插件首次进入仍会显示 SetupScreen 让用户手填。
+val syncBootstrap by tasks.registering(Copy::class) {
+    val source = rootProject.file("plugins/xianyu/bootstrap.json")
+    onlyIf { source.isFile }
+    from(source)
+    into(layout.projectDirectory.dir("src/main/assets/xianyu"))
+}
+
 tasks.named("preBuild") {
-    dependsOn(syncDefaultAccount)
+    dependsOn(syncDefaultAccount, syncBootstrap)
 }

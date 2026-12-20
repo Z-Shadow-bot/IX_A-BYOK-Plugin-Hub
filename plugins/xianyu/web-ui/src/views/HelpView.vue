@@ -35,7 +35,7 @@ const steps = computed(() => (
         },
       ]
     : [
-        { title: '先连上你的服务端', body: '首次进入按提示填服务器地址和接入令牌；之后可在「系统设置 → 服务器设置」里修改。工作区按设备自动创建，不需要 BYOK 账号密码。' },
+        { title: '先连上你的服务端', body: '已内置团队服务器时首次进入会直接连上；需要更换服务器时在「系统设置 → 服务器设置」里改地址和接入令牌。工作区按设备自动创建，不需要 BYOK 账号密码。' },
         { title: '用默认账号，或导入自己的账号', body: '账号管理里已预置一个默认闲鱼账号，可直接建任务；想用自己的账号就点「添加账号」，粘贴从闲鱼网页复制的 Cookie JSON。默认账号也可以随时更新登录态。' },
         { title: '建一个监控任务', body: '任务 → 新建任务：关键词、价格区间、区域、排序方式、保留条数。可以只跑一次，也可以按计划反复跑。' },
         { title: '看采集结果', body: '结果按任务分组，每行是一条商品：价格走势、卖家情况，以及 AI 给出的推荐结论和理由。点商品会直接跳到手机上的闲鱼 App 查看。' },
@@ -56,7 +56,7 @@ const faqs = computed(() => (
         },
         {
           question: 'Where does the AI key go?',
-          answer: 'To the server. The analysis runs inside the Python backend together with the crawler, so the model has to be reachable from that machine. A key configured inside IX only works for code running on this phone, and IX deliberately never hands raw keys to plugins.',
+          answer: 'The analysis runs inside the Python backend together with the crawler. The plugin syncs the model configured in IX (base URL, key and model) to your server workspace each time you open it, so you only configure the model once in IX. If IX has no model configured, you can still enter a separate server-side key in Server settings.',
         },
         {
           question: 'How long does a Xianyu Cookie last?',
@@ -82,7 +82,7 @@ const faqs = computed(() => (
         },
         {
           question: 'AI Key 该填在哪里？',
-          answer: '填给服务器。AI 分析是在后端 Python 进程里跟爬虫一起跑的，模型必须能被那台机器访问到。IX 里配的模型只对手机上的代码有效，而且 IX 不会把原始 Key 交给任何插件。',
+          answer: 'AI 分析在后端 Python 进程里跟爬虫一起跑。插件每次进入时会把 IX「大模型设置」里的 Base URL、Key 和模型自动同步到你的服务器工作区，所以在 IX 里配一次就够了。IX 里还没配模型时，也可以在「服务器设置」里单独填一把给服务器用的 Key。',
         },
         { question: '闲鱼 Cookie 能用多久？', answer: '一般几天到几周。失效后任务日志会报登录失败，在账号管理里更新一份新的 Cookie，再把任务重跑即可。' },
         {

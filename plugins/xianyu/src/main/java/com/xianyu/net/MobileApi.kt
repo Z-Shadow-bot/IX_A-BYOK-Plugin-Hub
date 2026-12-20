@@ -54,14 +54,19 @@ object MobileApi {
         return Session(token = token, csrf = csrf, user = user)
     }
 
-    fun syncKey(config: ServerConfig, deviceId: String, apiKey: String): Reply? {
+    fun syncKey(
+        config: ServerConfig,
+        deviceId: String,
+        apiKey: String,
+        baseUrl: String = "",
+        model: String = "",
+    ): Reply? {
         if (apiKey.isEmpty()) return null
         return try {
-            postJson(
-                config,
-                "/api/mobile/key",
-                JSONObject().put("device_id", deviceId).put("api_key", apiKey)
-            )
+            val payload = JSONObject().put("device_id", deviceId).put("api_key", apiKey)
+            if (baseUrl.isNotEmpty()) payload.put("base_url", baseUrl)
+            if (model.isNotEmpty()) payload.put("model", model)
+            postJson(config, "/api/mobile/key", payload)
         } catch (_: Throwable) {
             null
         }
