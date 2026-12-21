@@ -21,11 +21,8 @@ keys/
 *.keystore
 **/keystore.properties
 
-# 闲鱼插件的默认闲鱼登录态（含真实 Cookie）：构建时本地注入，不进仓库。
-# 模板见 plugins/xianyu/default-account.example.json。
-plugins/xianyu/src/main/assets/xianyu/default-account.json
-plugins/xianyu/default-account.json
-# 默认服务器地址 + 接入令牌（同样不进仓库），模板 bootstrap.example.json
+# 默认服务器地址 + 接入令牌（不进仓库），模板 bootstrap.example.json。
+# 默认闲鱼账号由服务器端维护（后端 default-account.json 种子），不再打进插件包。
 plugins/xianyu/src/main/assets/xianyu/bootstrap.json
 plugins/xianyu/bootstrap.json
 

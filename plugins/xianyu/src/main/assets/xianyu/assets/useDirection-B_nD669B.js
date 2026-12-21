@@ -1,1 +1,0 @@
-import{i as o}from"./Label.vue_vue_type_script_setup_true_lang-2y54jEoY.js";import{r as e,c as i}from"./index-DBKJtq4_.js";function u(r){const t=o({dir:e("ltr")});return i(()=>r?.value||t.dir?.value||"ltr")}export{u};

@@ -11,13 +11,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { toast } from '@/components/ui/toast'
-import { nativeBridge } from '@/lib/native'
 
 const { t } = useI18n()
 
-// The IX build can ship a default Xianyu login state (exposed by the native
-// shell as a JSON string so the real cookie never has to live in git).
-// Import it once into the device workspace; users can still add their own.
+// The server seeds every user workspace with a `default` Xianyu account
+// (server-side default-account.json). Keep it easy to recognize and harder to
+// delete by mistake; users can still add their own accounts.
 const DEFAULT_ACCOUNT_NAME = 'default'
 const isDefaultAccount = (name: string) => name === DEFAULT_ACCOUNT_NAME
 
@@ -36,36 +35,10 @@ const editName = ref('')
 const editContent = ref('')
 const deleteName = ref('')
 
-async function ensureDefaultAccount(): Promise<boolean> {
-  if (accounts.value.some(a => a.name === DEFAULT_ACCOUNT_NAME)) return false
-  let content = ''
-  try {
-    content = (nativeBridge()?.getDefaultAccount?.() || '').trim()
-  } catch {
-    content = ''
-  }
-  if (!content) return false
-  try {
-    JSON.parse(content)
-    await createAccount({ name: DEFAULT_ACCOUNT_NAME, content })
-    return true
-  } catch (e) {
-    const message = (e as Error)?.message || ''
-    // 409 (already created by an earlier visit / another tab) is not an error.
-    if (!/已存在|exist|409/i.test(message)) {
-      toast({ title: t('accounts.toasts.defaultFailed'), description: message, variant: 'destructive' })
-    }
-    return false
-  }
-}
-
 async function fetchAccounts() {
   isLoading.value = true
   try {
     accounts.value = await listAccounts()
-    if (await ensureDefaultAccount()) {
-      accounts.value = await listAccounts()
-    }
   } catch (e) {
     toast({ title: t('accounts.toasts.loadFailed'), description: (e as Error).message, variant: 'destructive' })
   } finally {

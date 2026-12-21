@@ -161,7 +161,7 @@ const zhCNExtra = {
     description: '已预置默认账号，可直接建任务；也可以添加自己的闲鱼账号。',
     add: '+ 添加账号',
     defaultBadge: '默认',
-    defaultHint: '默认账号随插件提供，登录态过期时点「更新」粘贴新的 Cookie JSON 即可。',
+    defaultHint: '默认账号由服务器统一预置，登录态过期时点「更新」粘贴新的 Cookie JSON 即可。',
     cookieGuide: {
       title: '获取闲鱼 Cookie',
       step1Prefix: '安装',
@@ -200,7 +200,6 @@ const zhCNExtra = {
       createDescriptionRequired: '请填写账号名称并粘贴 JSON 内容。',
       created: '账号已添加',
       createFailed: '添加账号失败',
-      defaultFailed: '默认账号导入失败',
       contentRequired: '内容不能为空',
       updateDescriptionRequired: '请粘贴 JSON 内容。',
       updated: '账号已更新',
