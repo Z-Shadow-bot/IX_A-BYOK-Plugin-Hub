@@ -161,7 +161,7 @@ const enUSExtra = {
     description: 'A default account is ready to use; you can also add your own Goofish accounts.',
     add: '+ Add Account',
     defaultBadge: 'Default',
-    defaultHint: 'The default account ships with the plugin. When its login state expires, tap Update and paste a fresh Cookie JSON.',
+    defaultHint: 'The default account is seeded by the server. When its login state expires, tap Update and paste a fresh Cookie JSON.',
     cookieGuide: {
       title: 'How to Get Goofish Cookies',
       step1Prefix: 'Install the',
@@ -200,7 +200,6 @@ const enUSExtra = {
       createDescriptionRequired: 'Please provide an account name and paste the JSON content.',
       created: 'Account added.',
       createFailed: 'Failed to add account.',
-      defaultFailed: 'Failed to import the default account.',
       contentRequired: 'Content is required.',
       updateDescriptionRequired: 'Please paste the JSON content.',
       updated: 'Account updated.',

@@ -11,11 +11,6 @@ export interface XianyuNativeBridge {
   openServerSettings?: () => void
   /** Current server base URL (empty string when not configured). */
   getServerUrl?: () => string
-  /**
-   * JSON of the bundled default Xianyu login state, or an empty string when
-   * the build did not inject one. The real cookie never lives in git.
-   */
-  getDefaultAccount?: () => string
 }
 
 declare global {

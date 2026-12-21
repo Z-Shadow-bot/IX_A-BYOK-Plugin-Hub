@@ -202,20 +202,7 @@ class WebScreen : XyScreen() {
             if (target.isEmpty()) return
             XianyuRuntime.onMain { handleExternalUri(Uri.parse(target)) }
         }
-
-        @JavascriptInterface
-        fun getDefaultAccount(): String = readDefaultAccount()
     }
-
-    /** 构建时注入的默认闲鱼登录态；仓库里默认没有这个文件，返回空串即"不预置"。 */
-    private fun readDefaultAccount(): String = runCatching {
-        context.assets.open("xianyu/default-account.json").bufferedReader(Charsets.UTF_8).use { reader ->
-            val text = reader.readText().trim()
-            if (text.length in 2..MAX_DEFAULT_ACCOUNT_CHARS &&
-                text.startsWith("{") && text.endsWith("}")
-            ) text else ""
-        }
-    }.getOrDefault("")
 
     private fun openSettings() {
         nav.push(SetupScreen(true) {
@@ -514,6 +501,5 @@ class WebScreen : XyScreen() {
         const val TAG = "xianyu"
         const val RETRY_PATH = "/__byok_retry__"
         private const val XIANYU_PACKAGE = "com.taobao.idlefish"
-        private const val MAX_DEFAULT_ACCOUNT_CHARS = 256 * 1024
     }
 }
